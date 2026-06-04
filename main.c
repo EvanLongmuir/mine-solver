@@ -5,7 +5,8 @@
 
 #define COLOR_PAIR_BOMB   1
 #define COLOR_PAIR_SAFE   2
-#define COLOR_PAIR_CURSOR 3
+#define COLOR_PAIR_UNSURE 3
+#define COLOR_PAIR_CURSOR 4
 
 static int rows, cols;
 static int **grid;
@@ -30,6 +31,10 @@ static void draw_grid(void) {
                 attron(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_SAFE));
                 addch('S');
                 attroff(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_SAFE));
+            } else if (cell == UNSURE) {
+                attron(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_UNSURE));
+                addch('U');
+                attroff(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_UNSURE));
             } else if (cell == UNREVEALED) {
                 addch('X');
             } else if (cell == 0) {
@@ -91,6 +96,7 @@ int main(int argc, char *argv[]) {
         start_color();
         init_pair(COLOR_PAIR_BOMB,   COLOR_BLACK, COLOR_RED);
         init_pair(COLOR_PAIR_SAFE,   COLOR_BLACK, COLOR_GREEN);
+        init_pair(COLOR_PAIR_UNSURE, COLOR_BLACK, COLOR_YELLOW);
         init_pair(COLOR_PAIR_CURSOR, COLOR_BLACK, COLOR_WHITE);
     }
 
@@ -116,6 +122,8 @@ int main(int argc, char *argv[]) {
             case 'x': case 'X': case 127:   grid[cursor_row][cursor_col] = UNREVEALED;  break;
             case 'b': case 'B':             grid[cursor_row][cursor_col] = BOMB;        break;
             case 's': case 'S':             grid[cursor_row][cursor_col] = SAFE;        break;
+
+            case '\n':                      solve(grid, rows, cols);
         }
         draw_grid();
     }
