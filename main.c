@@ -27,16 +27,16 @@ static void draw_grid(void) {
 
             if (cell == BOMB) {
                 attron(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_BOMB));
-                addch('X');
+                addch('B');
                 attroff(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_BOMB));
             } else if (cell == SAFE) {
                 attron(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_SAFE));
-                addch('X');
+                addch('S');
                 attroff(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : COLOR_PAIR_SAFE));
             } else if (cell == UNREVEALED) {
                 addch('X');
             } else if (cell == 0) {
-                addstr("\xc2\xb7"); /* U+00B7 middle dot, UTF-8 */
+                addch(ACS_BULLET);
             } else {
                 addch('0' + cell);
             }
@@ -92,8 +92,8 @@ int main(int argc, char *argv[]) {
 
     if (has_colors()) {
         start_color();
-        init_pair(COLOR_PAIR_BOMB,   COLOR_WHITE, COLOR_RED);
-        init_pair(COLOR_PAIR_SAFE,   COLOR_WHITE, COLOR_GREEN);
+        init_pair(COLOR_PAIR_BOMB,   COLOR_BLACK, COLOR_RED);
+        init_pair(COLOR_PAIR_SAFE,   COLOR_BLACK, COLOR_GREEN);
         init_pair(COLOR_PAIR_CURSOR, COLOR_BLACK, COLOR_WHITE);
     }
 
@@ -102,10 +102,23 @@ int main(int argc, char *argv[]) {
     int ch;
     while ((ch = getch()) != 'q') {
         switch (ch) {
-            case 'k': case KEY_UP:    if (cursor_row > 0)        cursor_row--; break;
-            case 'j': case KEY_DOWN:  if (cursor_row < rows - 1) cursor_row++; break;
-            case 'h': case KEY_LEFT:  if (cursor_col > 0)        cursor_col--; break;
-            case 'l': case KEY_RIGHT: if (cursor_col < cols - 1) cursor_col++; break;
+            case 'k': case KEY_UP:          if (cursor_row > 0)        cursor_row--;    break;
+            case 'j': case KEY_DOWN:        if (cursor_row < rows - 1) cursor_row++;    break;
+            case 'h': case KEY_LEFT:        if (cursor_col > 0)        cursor_col--;    break;
+            case 'l': case KEY_RIGHT:       if (cursor_col < cols - 1) cursor_col++;    break;
+
+            case '0': case ' ':             grid[cursor_row][cursor_col] = 0;           break;
+            case '1':                       grid[cursor_row][cursor_col] = 1;           break;
+            case '2':                       grid[cursor_row][cursor_col] = 2;           break;
+            case '3':                       grid[cursor_row][cursor_col] = 3;           break;
+            case '4':                       grid[cursor_row][cursor_col] = 4;           break;
+            case '5':                       grid[cursor_row][cursor_col] = 5;           break;
+            case '6':                       grid[cursor_row][cursor_col] = 6;           break;
+            case '7':                       grid[cursor_row][cursor_col] = 7;           break;
+            case '8':                       grid[cursor_row][cursor_col] = 8;           break;
+            case 'x': case 'X': case 127:   grid[cursor_row][cursor_col] = UNREVEALED;  break;
+            case 'b': case 'B':             grid[cursor_row][cursor_col] = BOMB;        break;
+            case 's': case 'S':             grid[cursor_row][cursor_col] = SAFE;        break;
         }
         draw_grid();
     }
