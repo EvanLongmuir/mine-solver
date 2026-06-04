@@ -1,10 +1,7 @@
 #include <ncurses.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define UNREVEALED 9
-#define BOMB       10
-#define SAFE       11
+#include "solver.h"
 
 #define COLOR_PAIR_BOMB   1
 #define COLOR_PAIR_SAFE   2

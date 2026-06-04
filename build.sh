@@ -1,3 +1,3 @@
 #!/bin/bash
 
-gcc main.c -lncurses -o solver
+gcc main.c solver.c -lncurses -o solver
