@@ -1,12 +1,16 @@
 #include <stdlib.h>
 #include "solver.h"
 
-void solve(int** grid, int rows, int columns){
+int solve(int** grid, int rows, int columns){
     int result;
     do{ // simple solve until no more changes are made
         result = simple_solve_grid(grid, rows, columns);
     }while(result == 2);
-    if(result == 1) return; // if solved
+    if(result == 1) return 0; // if solved
+    if(result == -1){
+        clearExtras(grid, rows, columns);
+        return 1; // invalid grid
+    }
  
     MineGrid *safeGrid = newGrid(rows, columns);
     for(int r = 0; r < rows; r++){
@@ -50,7 +54,17 @@ void solve(int** grid, int rows, int columns){
                 grid[r][c] = SAFE;
         }
     }
-        
+    deleteGrid(safeGrid);
+    deleteGrid(testGrid);
+
+    do{
+        result = simple_solve_grid(grid, rows, columns);
+    } while(result == 2);
+    if(result == -1) {
+        clearExtras(grid, rows, columns);
+        return 1;
+    }
+    return 0;
 }
 
 int simple_solve_grid(int** grid, int rows, int columns){
@@ -109,8 +123,17 @@ int simple_solve_cell(int** grid, int rows, int columns, int r, int c){
     }
     if(changed) return 2; // changed
     if(num_bombs - bomb_neighbours == unrevealed_neighbours || num_bombs - bomb_neighbours == 0) return 1; // solved
-    if(num_bombs - bomb_neighbours >= unrevealed_neighbours) return -1; // unsolvable (too many bombs)
+    if(num_bombs - bomb_neighbours >= unrevealed_neighbours) return -1; // unsolvable
+    if(num_bombs - bomb_neighbours < 0) return -1; // unsolvable
     return 0; // not solved
+}
+
+void clearExtras(int** grid, int rows, int columns){
+    for(int r = 0; r < rows; r++){
+        for(int c = 0; c < columns; c++){
+            if(!(0 <= grid[r][c] && grid[r][c] <= UNREVEALED)) grid[r][c] = UNREVEALED;
+        }
+    }
 }
 
 SearchNode *newNode(int r, int c, SearchNode* currentNode){
@@ -152,10 +175,9 @@ void floodSpace(int** grid, int rows, int columns, int r, int c, int value){
             current = current->right;
         }
         else{
-            if(current->prev == NULL) return;
-
             SearchNode* next = current->prev;
             free(current);
+            if(next == NULL) return;
             current = next;
             r = current->r;
             c = current->c;

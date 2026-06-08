@@ -12,6 +12,7 @@ static int rows, cols;
 static int **grid;
 static int cursor_row, cursor_col;
 
+
 static void draw_grid(void) {
     int start_row = 2;
 
@@ -56,6 +57,25 @@ static void draw_grid(void) {
              cursor_row, cursor_col);
 
     refresh();
+}
+
+static void draw_popup(const char *message) {
+    int msg_len = (int)strlen(message);
+    int win_w = msg_len + 4;
+    int win_h = 5;
+    int win_y = (LINES - win_h) / 2;
+    int win_x = (COLS  - win_w) / 2;
+
+    WINDOW *popup = newwin(win_h, win_w, win_y, win_x);
+    box(popup, 0, 0);
+    mvwprintw(popup, 2, 2, "%s", message);
+    wrefresh(popup);
+
+    getch();
+
+    delwin(popup);
+    clear();
+    draw_grid();
 }
 
 int main(int argc, char *argv[]) {
@@ -123,7 +143,7 @@ int main(int argc, char *argv[]) {
             case 'b': case 'B':             grid[cursor_row][cursor_col] = BOMB;        break;
             case 's': case 'S':             grid[cursor_row][cursor_col] = SAFE;        break;
 
-            case '\n':                      solve(grid, rows, cols);
+            case '\n':                      if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
         }
         draw_grid();
     }
