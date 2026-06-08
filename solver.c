@@ -2,6 +2,8 @@
 #include "solver.h"
 
 int solve(int** grid, int rows, int columns){
+    clearExtras(grid, rows, columns);
+
     int result;
     do{ // simple solve until no more changes are made
         result = simple_solve_grid(grid, rows, columns);

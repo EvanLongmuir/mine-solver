@@ -140,8 +140,6 @@ int main(int argc, char *argv[]) {
             case '7':                       grid[cursor_row][cursor_col] = 7;           break;
             case '8':                       grid[cursor_row][cursor_col] = 8;           break;
             case 'x': case 'X': case 127:   floodSpace(grid, rows, cols, cursor_row, cursor_col, 9); break;
-            case 'b': case 'B':             grid[cursor_row][cursor_col] = BOMB;        break;
-            case 's': case 'S':             grid[cursor_row][cursor_col] = SAFE;        break;
 
             case '\n':                      if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
         }
