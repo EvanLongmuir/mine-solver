@@ -110,7 +110,8 @@ int main(int argc, char *argv[]) {
             case 'h': case KEY_LEFT:        if (cursor_col > 0)        cursor_col--;    break;
             case 'l': case KEY_RIGHT:       if (cursor_col < cols - 1) cursor_col++;    break;
 
-            case '0': case ' ':             grid[cursor_row][cursor_col] = 0;           break;
+            //case '0': case ' ':             grid[cursor_row][cursor_col] = 0;           break;
+            case '0': case ' ':             floodSpace(grid, rows, cols, cursor_row, cursor_col, 0); break;
             case '1':                       grid[cursor_row][cursor_col] = 1;           break;
             case '2':                       grid[cursor_row][cursor_col] = 2;           break;
             case '3':                       grid[cursor_row][cursor_col] = 3;           break;
@@ -119,7 +120,7 @@ int main(int argc, char *argv[]) {
             case '6':                       grid[cursor_row][cursor_col] = 6;           break;
             case '7':                       grid[cursor_row][cursor_col] = 7;           break;
             case '8':                       grid[cursor_row][cursor_col] = 8;           break;
-            case 'x': case 'X': case 127:   grid[cursor_row][cursor_col] = UNREVEALED;  break;
+            case 'x': case 'X': case 127:   floodSpace(grid, rows, cols, cursor_row, cursor_col, 9); break;
             case 'b': case 'B':             grid[cursor_row][cursor_col] = BOMB;        break;
             case 's': case 'S':             grid[cursor_row][cursor_col] = SAFE;        break;
 
