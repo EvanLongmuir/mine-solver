@@ -2,18 +2,80 @@
 #include "solver.h"
 
 void solve(int** grid, int rows, int columns){
-    for(int i = 0; i < rows; i++){
-        for(int j = 0; j < columns; j++){
-            if(0 < grid[i][j] && grid[i][j] < 9) simple_solve_cell(grid, rows, columns, i, j);
+    int result;
+    do{ // simple solve until no more changes are made
+        result = simple_solve_grid(grid, rows, columns);
+    }while(result == 2);
+    if(result == 1) return; // if solved
+ 
+    MineGrid *safeGrid = newGrid(rows, columns);
+    for(int r = 0; r < rows; r++){
+        for(int c = 0; c < columns; c++){
+            if(grid[r][c] == SAFE || grid[r][c] == UNSURE) safeGrid->grid[r][c] = SAFE;
+            else safeGrid->grid[r][c] = BOMB;
         }
     }
-     
+    MineGrid *testGrid = newGrid(rows, columns);
+    for(int i = 1; i < 1000000; i++){
+        int unsure = 0;
+        int found = 0;
+        for(int r = 0; r < rows; r++){
+            for(int c = 0; c < columns; c++){
+                testGrid->grid[r][c] = grid[r][c];
+                if(testGrid->grid[r][c] == UNSURE){
+                    unsure++;
+                    if(i == unsure){
+                        testGrid->grid[r][c] = BOMB;
+                        found = 1;
+                    }
+                }
+            }
+        }
+        if(found == 0) break;
+        do{
+            result = simple_solve_grid(testGrid->grid, rows, columns);
+        } while(result == 2);
+        if(result == -1) continue;
+
+        for(int r = 0; r < rows; r++){
+            for(int c = 0; c < columns; c++){
+                if(safeGrid->grid[r][c] == SAFE && testGrid->grid[r][c] == BOMB)
+                    safeGrid->grid[r][c] = BOMB;
+            }
+        }
+    }
+    for(int r = 0; r < rows; r++){
+        for(int c = 0; c < columns; c++){
+            if(safeGrid->grid[r][c] == SAFE)
+                grid[r][c] = SAFE;
+        }
+    }
+        
 }
 
-void simple_solve_cell(int** grid, int rows, int columns, int r, int c){
+int simple_solve_grid(int** grid, int rows, int columns){
+    int solved = 1;
+    int changed = 0;
+    for(int i = 0; i < rows; i++){
+        for(int j = 0; j < columns; j++){
+            if(0 < grid[i][j] && grid[i][j] < 9){
+                int result = simple_solve_cell(grid, rows, columns, i, j);
+                if(result == -1) return -1;
+                else if(result == 2) changed = 1;
+                else if(result == 0) solved = 0;
+            }
+        }
+    }
+    if(solved)  return 1;
+    if(changed) return 2;
+    return 0;
+}
+
+int simple_solve_cell(int** grid, int rows, int columns, int r, int c){
     int num_bombs = grid[r][c];
     int unrevealed_neighbours = 0;
     int bomb_neighbours = 0;
+    int changed = 0;
 
     for(int i = -1; i <= 1 ; i++){
         if( r == 0 && i == -1)            continue;
@@ -40,10 +102,15 @@ void simple_solve_cell(int** grid, int rows, int columns, int r, int c){
                 if(num_bombs - bomb_neighbours == unrevealed_neighbours) grid[r+i][c+j] = BOMB;
                 else if(num_bombs - bomb_neighbours == 0) grid[r+i][c+j] = SAFE;
                 else grid[r+i][c+j] = UNSURE;
+
+                if(grid[r+i][c+j] != UNSURE) changed = 1;
             }
         }
     }
-
+    if(changed) return 2; // changed
+    if(num_bombs - bomb_neighbours == unrevealed_neighbours || num_bombs - bomb_neighbours == 0) return 1; // solved
+    if(num_bombs - bomb_neighbours >= unrevealed_neighbours) return -1; // unsolvable (too many bombs)
+    return 0; // not solved
 }
 
 SearchNode *newNode(int r, int c, SearchNode* currentNode){
@@ -95,4 +162,27 @@ void floodSpace(int** grid, int rows, int columns, int r, int c, int value){
         }
     }
     exit(1);
+}
+
+MineGrid *newGrid(int rows, int columns){
+    int **igrid = malloc(rows * sizeof(int *));
+    for(int r = 0; r < rows; r++){
+        igrid[r] = malloc(columns * sizeof(int));
+    }
+    MineGrid *grid = malloc(sizeof(MineGrid));
+    grid->grid = igrid;
+    grid->columns = rows;
+    grid->columns = columns;
+
+    return grid;
+}
+
+void deleteGrid(MineGrid* grid){
+    for(int r = 0; r < grid->rows; r++){
+        free(grid->grid[r]);
+    }
+    free(grid->grid);
+    free(grid);
+
+    grid = NULL;
 }
