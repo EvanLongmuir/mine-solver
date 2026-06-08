@@ -163,7 +163,10 @@ int main(int argc, char *argv[]) {
 
             case '\n':                      if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
         }
-        if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
+        switch (ch) {
+            case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': 
+                if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
+        }
         draw_grid();
     }
 
