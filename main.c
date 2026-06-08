@@ -3,10 +3,19 @@
 #include <string.h>
 #include "solver.h"
 
-#define COLOR_PAIR_BOMB   1
-#define COLOR_PAIR_SAFE   2
-#define COLOR_PAIR_UNSURE 3
-#define COLOR_PAIR_CURSOR 4
+#define COLOR_PAIR_1 1
+#define COLOR_PAIR_2 2
+#define COLOR_PAIR_3 3
+#define COLOR_PAIR_4 4
+#define COLOR_PAIR_5 5
+#define COLOR_PAIR_6 6
+#define COLOR_PAIR_7 7
+#define COLOR_PAIR_8 8
+
+#define COLOR_PAIR_CURSOR 9
+#define COLOR_PAIR_BOMB   10
+#define COLOR_PAIR_SAFE   11
+#define COLOR_PAIR_UNSURE 12
 
 static int rows, cols;
 static int **grid;
@@ -41,7 +50,9 @@ static void draw_grid(void) {
             } else if (cell == 0) {
                 addch(ACS_BULLET);
             } else {
+                attron(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : cell));
                 addch('0' + cell);
+                attroff(COLOR_PAIR(is_cursor ? COLOR_PAIR_CURSOR : cell));
             }
 
             if (is_cursor) attroff(COLOR_PAIR(COLOR_PAIR_CURSOR));
@@ -118,6 +129,14 @@ int main(int argc, char *argv[]) {
         init_pair(COLOR_PAIR_SAFE,   COLOR_BLACK, COLOR_GREEN);
         init_pair(COLOR_PAIR_UNSURE, COLOR_BLACK, COLOR_YELLOW);
         init_pair(COLOR_PAIR_CURSOR, COLOR_BLACK, COLOR_WHITE);
+        init_pair(COLOR_PAIR_1, COLOR_BLUE, COLOR_BLACK);
+        init_pair(COLOR_PAIR_2, COLOR_GREEN, COLOR_BLACK);
+        init_pair(COLOR_PAIR_3, COLOR_RED, COLOR_BLACK);
+        init_pair(COLOR_PAIR_4, COLOR_MAGENTA, COLOR_BLACK);
+        init_pair(COLOR_PAIR_5, COLOR_YELLOW, COLOR_BLACK);
+        init_pair(COLOR_PAIR_6, COLOR_CYAN, COLOR_BLACK);
+        init_pair(COLOR_PAIR_7, COLOR_CYAN, COLOR_BLACK);
+        init_pair(COLOR_PAIR_8, COLOR_CYAN, COLOR_BLACK);
     }
 
     draw_grid();
@@ -140,9 +159,11 @@ int main(int argc, char *argv[]) {
             case '7':                       grid[cursor_row][cursor_col] = 7;           break;
             case '8':                       grid[cursor_row][cursor_col] = 8;           break;
             case 'x': case 'X': case 127:   floodSpace(grid, rows, cols, cursor_row, cursor_col, 9); break;
+            case 'c': case 'C':             clearExtras(grid, rows, cols);              break;
 
             case '\n':                      if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
         }
+        if(solve(grid, rows, cols) == 1) draw_popup("invalid grid");
         draw_grid();
     }
 
